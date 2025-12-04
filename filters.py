@@ -71,12 +71,47 @@ def filter_by_death_density(records, threshold):
             result.append(row)
 
     return result
-
+#return rows where vaccination rate >= threshold(input)
 def filter_by_vaccination_rate(records, threshold):
-    return []
+    result = []
+    for row in records:
+        vaccinated = row.get("people_vaccinated")
+        pop = row.get("population")
 
+        #skip when values are missing or invalid
+        if vaccinated is None or pop is None or pop == 0:
+            continue
+
+        #calculation of vaccination % of population
+        rate = (vaccinated / pop) * 100
+
+        #add records meeting threshold to result
+        if rate >= threshold:
+            result.append(row)
+
+    return result
+
+#return rows where testing rate >= threshold(input)
 def filter_by_testing_rate(records, threshold):
-    return []
+    
+    result = []
+    for row in records:
+        tests = row.get("total_tests")
+        pop = row.get("population")
+
+        #skpis when values are missing or invalid
+        if tests is None or pop is None or pop == 0:
+            continue
+
+        #ccalculates tests per million
+        rate = (tests / pop) * 100000
+
+         #adds records meeting threshold to result
+        if rate >= threshold:
+            result.append(row)
+
+    return result
+
 
 def filter_by_cfr(records, threshold):
     return []
