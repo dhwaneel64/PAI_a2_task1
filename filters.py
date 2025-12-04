@@ -10,8 +10,15 @@ def filter_by_country(records, country):
             result.append(row)
     return result
 
+ #returns all rows that belong to the selected continent
 def filter_by_continent(records, continent):
-    return []
+    result = []
+    for row in records:
+        #check if continent field matches input
+        if row.get("continent") == continent:
+            result.append(row)
+    return result
+
 
 def filter_by_stringency(records, threshold):
     return []
