@@ -1,8 +1,14 @@
 
 #all filter functions are empty for tests. will implement each func one by one
 
+#returns all rows where location matches the given country
 def filter_by_country(records, country):
-    return []
+    result = []
+    for row in records:
+        #check if this row belongs to the selected country
+        if row.get("location") == country:
+            result.append(row)
+    return result
 
 def filter_by_continent(records, continent):
     return []
