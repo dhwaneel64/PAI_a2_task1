@@ -1,0 +1,86 @@
+
+#all filter functions are empty for tests. will implement each func one by one
+
+def filter_by_country(records, country):
+    return []
+
+def filter_by_continent(records, continent):
+    return []
+
+def filter_by_stringency(records, threshold):
+    return []
+
+def filter_by_case_density(records, threshold):
+    return []
+
+def filter_by_death_density(records, threshold):
+    return []
+
+def filter_by_vaccination_rate(records, threshold):
+    return []
+
+def filter_by_testing_rate(records, threshold):
+    return []
+
+def filter_by_cfr(records, threshold):
+    return []
+
+def filter_by_positivity_rate(records, threshold):
+    return []
+
+def get_case_density(records, country):
+    return 0
+
+def get_death_density(records, country):
+    return 0
+
+def get_vaccination_rate(records, country):
+    return 0
+
+def get_testing_rate(records, country):
+    return 0
+
+def get_cfr(records, country):
+    return 0
+
+def get_positivity_rate(records, country):
+    return 0
+
+def get_stringency(records, country):
+    return None
+
+def filter_countries_above_case_density(records, threshold):
+    return []
+
+def filter_countries_below_case_density(records, threshold):
+    return []
+
+def filter_countries_above_vaccination_rate(records, threshold):
+    return []
+
+def filter_countries_below_vaccination_rate(records, threshold):
+    return []
+
+def filter_countries_above_testing_rate(records, threshold):
+    return []
+
+def filter_countries_below_testing_rate(records, threshold):
+    return []
+
+def filter_countries_above_death_density(records, threshold):
+    return []
+
+def filter_countries_below_death_density(records, threshold):
+    return []
+
+def filter_countries_above_cfr(records, threshold):
+   return []
+
+def filter_countries_below_cfr(records, threshold):
+    return []
+
+def filter_countries_above_positivity_rate(records, threshold):
+    return []
+
+def filter_countries_below_positivity_rate(records, threshold):
+    return []
