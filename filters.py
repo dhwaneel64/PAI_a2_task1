@@ -19,9 +19,19 @@ def filter_by_continent(records, continent):
             result.append(row)
     return result
 
-
+#returns rows where stringency_index >= threshold(input)
 def filter_by_stringency(records, threshold):
-    return []
+    result = []
+    for row in records:
+        value = row.get("stringency_index")
+        #skip rows with missing value
+        if value is None:
+            continue
+        #keep records meeting threshold
+        if value >= threshold:
+            result.append(row)
+    return result
+
 
 def filter_by_case_density(records, threshold):
     return []
