@@ -112,12 +112,40 @@ def filter_by_testing_rate(records, threshold):
 
     return result
 
-
+#return rows where CFR(case fatality rate) (deaths per case) >= threshold(input)
 def filter_by_cfr(records, threshold):
-    return []
+    result = []
+    for row in records:
+        deaths = row.get("total_deaths")
+        cases = row.get("total_cases")
+        #skips when values are missing or invalid
+        if deaths is None or cases is None or cases == 0:
+            continue
 
+        #Case Fatality Rate (CFR) formula
+        cfr = deaths / cases
+
+        #adds rows meeting the threshold to result
+        if cfr >= threshold:
+            result.append(row)
+
+    return result
+
+#returns rows where positivity rate(new cases per new tests) >= threshold
 def filter_by_positivity_rate(records, threshold):
-    return []
+    result = []
+    for row in records:
+        new_cases = row.get("new_cases")
+        new_tests = row.get("new_tests")
+        #skips where values are missing or invalid
+        if new_cases is None or new_tests is None or new_tests == 0:
+            continue
+        #calculating positivity %
+        rate = (new_cases / new_tests) * 100
+        #adds rows meeting the threshold to result
+        if rate >= threshold:
+            result.append(row)
+    return result
 
 def get_case_density(records, country):
     return 0
