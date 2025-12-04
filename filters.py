@@ -49,12 +49,28 @@ def filter_by_case_density(records, threshold):
         #add records meeting threshold to result
         if density >= threshold:
             result.append(row)
-            
+
     return result
 
-
+#return rows whose death density >= threshold
 def filter_by_death_density(records, threshold):
-    return []
+    result = []
+    for row in records:
+        deaths = row.get("total_deaths")
+        pop = row.get("population")
+
+        #skip if values missing or invalid
+        if deaths is None or pop is None or pop == 0:
+            continue
+
+        #compute deaths per 100k population
+        density = (deaths / pop) * 100000
+
+        #add records meeting threshold to result
+        if density >= threshold:
+            result.append(row)
+
+    return result
 
 def filter_by_vaccination_rate(records, threshold):
     return []
