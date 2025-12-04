@@ -32,9 +32,26 @@ def filter_by_stringency(records, threshold):
             result.append(row)
     return result
 
-
+#return rows whose case density >= threshold
 def filter_by_case_density(records, threshold):
-    return []
+    result = []
+    for row in records:
+        cases = row.get("total_cases")
+        pop = row.get("population")
+
+        #skip if values missiing
+        if cases is None or pop is None or pop == 0:
+            continue
+
+        #case density per 100k population
+        density = (cases / pop) * 100000
+
+        #add records meeting threshold to result
+        if density >= threshold:
+            result.append(row)
+            
+    return result
+
 
 def filter_by_death_density(records, threshold):
     return []
