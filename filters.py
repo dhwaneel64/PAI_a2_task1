@@ -147,26 +147,80 @@ def filter_by_positivity_rate(records, threshold):
             result.append(row)
     return result
 
+#return case density for the selected country
 def get_case_density(records, country):
-    return 0
-
-def get_death_density(records, country):
-    return 0
-
-def get_vaccination_rate(records, country):
-    return 0
-
-def get_testing_rate(records, country):
-    return 0
-
-def get_cfr(records, country):
-    return 0
-
-def get_positivity_rate(records, country):
-    return 0
-
-def get_stringency(records, country):
+    for row in records:
+        if row.get("location") == country:
+            cases = row.get("total_cases")
+            pop = row.get("population")
+            #check missing or zero population
+            if cases is None or pop is None or pop == 0:
+                return None
+            return (cases / pop) * 100000
     return None
+
+#return death density for the selected country
+def get_death_density(records, country):
+    for row in records:
+        if row.get("location") == country:
+            deaths = row.get("total_deaths")
+            pop = row.get("population")
+            if deaths is None or pop is None or pop == 0:
+                return None
+            return (deaths / pop) * 100000
+    return None
+
+#return vaccination rate for the selected country
+def get_vaccination_rate(records, country):
+    for row in records:
+        if row.get("location") == country:
+            vaccinated = row.get("people_vaccinated")
+            pop = row.get("population")
+            if vaccinated is None or pop is None or pop == 0:
+                return None
+            return (vaccinated / pop) * 100
+    return None
+
+#return testing rate for the selected country
+def get_testing_rate(records, country):
+    for row in records:
+        if row.get("location") == country:
+            tests = row.get("total_tests")
+            pop = row.get("population")
+            if tests is None or pop is None or pop == 0:
+                return None
+            return (tests / pop) * 100000
+    return None
+
+#return cfr for the selected country
+def get_cfr(records, country):
+    for row in records:
+        if row.get("location") == country:
+            deaths = row.get("total_deaths")
+            cases = row.get("total_cases")
+            if deaths is None or cases is None or cases == 0:
+                return None
+            return deaths / cases
+    return None
+
+#return positivity rate for the selected country
+def get_positivity_rate(records, country):
+    for row in records:
+        if row.get("location") == country:
+            new_cases = row.get("new_cases")
+            new_tests = row.get("new_tests")
+            if new_cases is None or new_tests is None or new_tests == 0:
+                return None
+            return (new_cases / new_tests) * 100
+    return None
+
+#return stringency index for the selected country
+def get_stringency(records, country):
+    for row in records:
+        if row.get("location") == country:
+            return row.get("stringency_index")
+    return None
+
 
 def filter_countries_above_case_density(records, threshold):
     return []
