@@ -222,23 +222,62 @@ def get_stringency(records, country):
     return None
 
 
+#returns list of countries with case density above threshold(input)
 def filter_countries_above_case_density(records, threshold):
-    return []
+    result = []
+    for row in records:
+        density = get_case_density(records, row["location"])
+        if density is not None and density > threshold:
+            result.append(row)
+    return result
 
+#returns list of countries with case density below threshold(input)
 def filter_countries_below_case_density(records, threshold):
-    return []
+    result = []
+    for row in records:
+        density = get_case_density(records, row["location"])
+        if density is not None and density < threshold:
+            result.append(row)
+    return result
 
+
+#returns list of countries with vaccination rate above threshold(input)
 def filter_countries_above_vaccination_rate(records, threshold):
-    return []
+    result = []
+    for row in records:
+        rate = get_vaccination_rate(records, row["location"])
+        if rate is not None and rate > threshold:
+            result.append(row)
+    return result
 
+#returns list of countries with vaccination rate below threshold(input)
 def filter_countries_below_vaccination_rate(records, threshold):
-    return []
+    result = []
+    for row in records:
+        rate = get_vaccination_rate(records, row["location"])
+        if rate is not None and rate < threshold:
+            result.append(row)
+    return result
 
+
+#returns list of countries with testing rate above threshold(input)
 def filter_countries_above_testing_rate(records, threshold):
-    return []
+    result = []
+    for row in records:
+        rate = get_testing_rate(records, row["location"])
+        if rate is not None and rate > threshold:
+            result.append(row)
+    return result
 
+#returns list of countries with testing rate below threshold(input)
 def filter_countries_below_testing_rate(records, threshold):
-    return []
+    result = []
+    for row in records:
+        rate = get_testing_rate(records, row["location"])
+        if rate is not None and rate < threshold:
+            result.append(row)
+    return result
+
 
 def filter_countries_above_death_density(records, threshold):
     return []
