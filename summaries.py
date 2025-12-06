@@ -218,20 +218,69 @@ def get_average_positivity_rate(records):
             count += 1
     return total / count
 
+#returns totals grouped by continent
 def get_continent_totals(records):
-    return {}
+    
+    result = {}
+    for row in records:
+        cont = row["continent"]
+        if cont not in result:
+            result[cont] = {"cases": 0, "deaths": 0}
+        result[cont]["cases"] += row.get("total_cases", 0)
+        result[cont]["deaths"] += row.get("total_deaths", 0)
+    return result
 
+#returns averages for continents (vaccination rate and cfr)
 def get_continent_averages(records):
-    return {}
+    groups = {}
+    for row in records:
+        cont = row["continent"]
+        if cont not in groups:
+            groups[cont] = {"vacc_rates": [], "cfr_vals": []}
+        vr = get_vaccination_rate(records, row["location"])
+        cfr = get_cfr(records, row["location"])
+        if vr is not None:
+            groups[cont]["vacc_rates"].append(vr)
+        if cfr is not None:
+            groups[cont]["cfr_vals"].append(cfr)
 
+    result = {}
+    for cont, vals in groups.items():
+        avg_vacc = sum(vals["vacc_rates"]) / len(vals["vacc_rates"])
+        avg_cfr = sum(vals["cfr_vals"]) / len(vals["cfr_vals"])
+        result[cont] = {
+            "avg_vaccination_rate": avg_vacc,
+            "avg_cfr": avg_cfr
+        }
+    return result
+
+#return top n rows sorted by total_cases
 def top_n_cases(records, n):
-    return []
+    sorted_rows = sorted(records, key=lambda r: r["total_cases"], reverse=True)
+    return sorted_rows[:n]
 
+#return bottom n rows sorted by total_cases
 def bottom_n_cases(records, n):
-    return []
+    sorted_rows = sorted(records, key=lambda r: r["total_cases"])
+    return sorted_rows[:n]
 
+#return top n rows by vaccination rate
 def top_n_vaccination_rate(records, n):
-    return []
+    rows = []
+    for row in records:
+        rate = get_vaccination_rate(records, row["location"])
+        if rate is not None:
+            rows.append((rate, row))
+    sorted_rows = sorted(rows, key=lambda x: x[0], reverse=True)
+    return [row for _, row in sorted_rows[:n]]
 
+#return bottom n rows by vaccination rate
 def bottom_n_vaccination_rate(records, n):
-    return []
+    rows = []
+    for row in records:
+        rate = get_vaccination_rate(records, row["location"])
+        if rate is not None:
+            rows.append((rate, row))
+    sorted_rows = sorted(rows, key=lambda x: x[0])
+    return [row for _, row in sorted_rows[:n]]
+
