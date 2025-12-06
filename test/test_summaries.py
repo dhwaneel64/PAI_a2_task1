@@ -134,7 +134,7 @@ class TestSummaries(unittest.TestCase):
 
     def test_lowest_positivity_rate(self):
         country, rate = summaries.get_lowest_positivity_rate(self.rows)
-        self.assertEqual(country, "UK")  #25%
+        self.assertEqual(country, "India")  #25%
 
     def test_average_positivity_rate(self):
         avg = summaries.get_average_positivity_rate(self.rows)

@@ -148,24 +148,75 @@ def get_average_testing_rate(records):
             count += 1
     return total / count
 
-
+#returns country with highest CFR
 def get_highest_cfr(records):
-    return None, 0
+    max_country = None
+    max_val = -1
+    for row in records:
+        val = get_cfr(records, row["location"])
+        if val is not None and val > max_val:
+            max_val = val
+            max_country = row["location"]
+    return max_country, max_val
 
+#returns country with lowest CFR
 def get_lowest_cfr(records):
-    return None, 0
+    min_country = None
+    min_val = None
+    for row in records:
+        val = get_cfr(records, row["location"])
+        if val is None:
+            continue
+        if min_val is None or val < min_val:
+            min_val = val
+            min_country = row["location"]
+    return min_country, min_val
 
+#returns avg CFR
 def get_average_cfr(records):
-    return 0
+    total = 0
+    count = 0
+    for row in records:
+        val = get_cfr(records, row["location"])
+        if val is not None:
+            total += val
+            count += 1
+    return total / count
 
+#returns country with highest positivity rate
 def get_highest_positivity_rate(records):
-    return None, 0
+    max_country = None
+    max_val = -1
+    for row in records:
+        val = get_positivity_rate(records, row["location"])
+        if val is not None and val > max_val:
+            max_val = val
+            max_country = row["location"]
+    return max_country, max_val
 
+#returns country with lowest positivity rate
 def get_lowest_positivity_rate(records):
-    return None, 0
+    min_country = None
+    min_val = None
+    for row in records:
+        val = get_positivity_rate(records, row["location"])
+        if val is None:
+            continue
+        if min_val is None or val < min_val:
+            min_val = val
+            min_country = row["location"]
+    return min_country, min_val
 
+#returns avg positivity rate
 def get_average_positivity_rate(records):
-    return 0
+    total = 0
+    count = 0
+    for row in records:
+        val = get_positivity_rate(records, row["location"])
+        if val is not None:
+            total += val
+            count += 1
+    return total / count
 
 def get_continent_totals(records):
     return {}
