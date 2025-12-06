@@ -76,24 +76,78 @@ def get_average_deaths(records):
     total = get_total_deaths(records)
     return total / len(records)
 
-
+#returns country with highest vaccination rate
 def get_highest_vaccination_rate(records):
-    return None, 0
+    max_country = None
+    max_rate = -1
+    for row in records:
+        rate = get_vaccination_rate(records, row["location"])
+        if rate is not None and rate > max_rate:
+            max_rate = rate
+            max_country = row["location"]
+    return max_country, max_rate
 
+
+#returns country with lowest vaccination rate
 def get_lowest_vaccination_rate(records):
-    return None, 0
+    min_country = None
+    min_rate = None
+    for row in records:
+        rate = get_vaccination_rate(records, row["location"])
+        if rate is None:
+            continue
+        if min_rate is None or rate < min_rate:
+            min_rate = rate
+            min_country = row["location"]
+    return min_country, min_rate
 
+#returns avg vaccination rate
 def get_average_vaccination_rate(records):
-    return 0
+    total = 0
+    count = 0
+    for row in records:
+        rate = get_vaccination_rate(records, row["location"])
+        if rate is not None:
+            total += rate
+            count += 1
+    return total / count
 
+
+#returns country with highest testing rate
 def get_highest_testing_rate(records):
-    return None, 0
+    max_country = None
+    max_rate = -1
+    for row in records:
+        rate = get_testing_rate(records, row["location"])
+        if rate is not None and rate > max_rate:
+            max_rate = rate
+            max_country = row["location"]
+    return max_country, max_rate
 
+#returns country with lowest testing rate
 def get_lowest_testing_rate(records):
-    return None, 0
+    min_country = None
+    min_rate = None
+    for row in records:
+        rate = get_testing_rate(records, row["location"])
+        if rate is None:
+            continue
+        if min_rate is None or rate < min_rate:
+            min_rate = rate
+            min_country = row["location"]
+    return min_country, min_rate
 
+#returns avg testing rate
 def get_average_testing_rate(records):
-    return 0
+    total = 0
+    count = 0
+    for row in records:
+        rate = get_testing_rate(records, row["location"])
+        if rate is not None:
+            total += rate
+            count += 1
+    return total / count
+
 
 def get_highest_cfr(records):
     return None, 0
