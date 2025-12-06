@@ -279,20 +279,58 @@ def filter_countries_below_testing_rate(records, threshold):
     return result
 
 
+#returns list of countries with death density above threshold(input)
 def filter_countries_above_death_density(records, threshold):
-    return []
+    result = []
+    for row in records:
+        density = get_death_density(records, row["location"])
+        if density is not None and density > threshold:
+            result.append(row)
+    return result
 
+#returns list of countries with death density below threshold(input)
 def filter_countries_below_death_density(records, threshold):
-    return []
+    result = []
+    for row in records:
+        density = get_death_density(records, row["location"])
+        if density is not None and density < threshold:
+            result.append(row)
+    return result
 
+
+#returns list of countries with CFR above threshold(input)
 def filter_countries_above_cfr(records, threshold):
-   return []
+    result = []
+    for row in records:
+        value = get_cfr(records, row["location"])
+        if value is not None and value > threshold:
+            result.append(row)
+    return result
 
+#returns list of countries with CFR below threshold(input)
 def filter_countries_below_cfr(records, threshold):
-    return []
+    result = []
+    for row in records:
+        value = get_cfr(records, row["location"])
+        if value is not None and value < threshold:
+            result.append(row)
+    return result
 
+
+#returns list of countries with positivity rate above threshold(input)
 def filter_countries_above_positivity_rate(records, threshold):
-    return []
+    result = []
+    for row in records:
+        rate = get_positivity_rate(records, row["location"])
+        if rate is not None and rate > threshold:
+            result.append(row)
+    return result
 
+#returns list of countries with positivity rate below threshold(input)
 def filter_countries_below_positivity_rate(records, threshold):
-    return []
+    result = []
+    for row in records:
+        rate = get_positivity_rate(records, row["location"])
+        if rate is not None and rate < threshold:
+            result.append(row)
+    return result
