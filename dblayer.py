@@ -26,13 +26,47 @@ def create_table(conn):
     conn.commit()
 
 
-#insert one record into database
-def insert_record(conn, record):
-    return None
+# ----------------------------------------------------------
+# INSERT OPERATIONS (Batch 2 - GREEN PHASE)
+# ----------------------------------------------------------
 
-#insert multiple records
+def insert_record(conn, record):
+    #insert a single cleaned record into covid_data table
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        INSERT INTO covid_data (
+            location,
+            continent,
+            total_cases,
+            total_deaths,
+            people_vaccinated,
+            total_tests,
+            new_cases,
+            new_tests,
+            population,
+            stringency_index
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+    """, (
+        record["location"],
+        record["continent"],
+        record["total_cases"],
+        record["total_deaths"],
+        record["people_vaccinated"],
+        record["total_tests"],
+        record["new_cases"],
+        record["new_tests"],
+        record["population"],
+        record["stringency_index"]
+    ))
+
+    conn.commit()
+
+#insert a list of cleaned records
 def insert_records(conn, records):
-    return None
+    for r in records:
+        insert_record(conn, r)
 
 #fetch all rows
 def get_all_records(conn):
