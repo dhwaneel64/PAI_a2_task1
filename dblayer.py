@@ -138,11 +138,26 @@ def get_records_by_continent(conn, continent):
 
     return records
 
-
-#update a record's field
+#update a specific field for given country
 def update_record(conn, country, field, new_value):
-    return None
+    cursor = conn.cursor()
 
-#delete a row by country name
+    #to make sure that the field is one of the table columns
+    allowed_fields = {
+        "location", "continent", "total_cases", "total_deaths",
+        "people_vaccinated", "total_tests", "new_cases",
+        "new_tests", "population", "stringency_index"
+    }
+
+    if field not in allowed_fields:
+        return  #ignore invalid fields
+
+    query = f"UPDATE covid_data SET {field} = ? WHERE location = ?;"
+    cursor.execute(query, (new_value, country))
+    conn.commit()
+
+#delete row with a given country name
 def delete_record(conn, country):
-    return None
+    cursor = conn.cursor()
+    cursor.execute("DELETE FROM covid_data WHERE location = ?;", (country,))
+    conn.commit()
