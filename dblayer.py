@@ -1,12 +1,30 @@
 import sqlite3
 
-#return a database connection
 def connect_db(db_path):
-    return None
+    #open sqlite connection
+    conn = sqlite3.connect(db_path)
+    return conn
 
-#create table schema 
+
 def create_table(conn):
-    return None
+    #create covid_data table if it doesnt exist already
+    cursor = conn.cursor()
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS covid_data (
+            location TEXT,
+            continent TEXT,
+            total_cases INTEGER,
+            total_deaths INTEGER,
+            people_vaccinated INTEGER,
+            total_tests INTEGER,
+            new_cases INTEGER,
+            new_tests INTEGER,
+            population INTEGER,
+            stringency_index REAL   
+        );
+    """)
+    conn.commit()
+
 
 #insert one record into database
 def insert_record(conn, record):
