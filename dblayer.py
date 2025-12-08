@@ -68,17 +68,76 @@ def insert_records(conn, records):
     for r in records:
         insert_record(conn, r)
 
-#fetch all rows
+#fetch all rows from table covid_data and convert to list of dicts
 def get_all_records(conn):
-    return []
+    cursor = conn.cursor()
+    cursor.execute("SELECT * FROM covid_data;")
+    rows = cursor.fetchall()
 
-#get one row by country name
+    records = []
+    for r in rows:
+        records.append({
+            "location": r[0],
+            "continent": r[1],
+            "total_cases": r[2],
+            "total_deaths": r[3],
+            "people_vaccinated": r[4],
+            "total_tests": r[5],
+            "new_cases": r[6],
+            "new_tests": r[7],
+            "population": r[8],
+            "stringency_index": r[9],
+        })
+
+    return records
+
+
+#returns single row as dict or None
 def get_record_by_country(conn, country):
-    return None
+    cursor = conn.cursor()
+    cursor.execute("SELECT * FROM covid_data WHERE location = ?;", (country,))
+    r = cursor.fetchone()
 
-#get rows filtered by continent
+    if r is None:
+        return None
+
+    return {
+        "location": r[0],
+        "continent": r[1],
+        "total_cases": r[2],
+        "total_deaths": r[3],
+        "people_vaccinated": r[4],
+        "total_tests": r[5],
+        "new_cases": r[6],
+        "new_tests": r[7],
+        "population": r[8],
+        "stringency_index": r[9],
+    }
+
+
+#returns list of rows from given continent
 def get_records_by_continent(conn, continent):
-    return []
+    cursor = conn.cursor()
+    cursor.execute("SELECT * FROM covid_data WHERE continent = ?;", (continent,))
+    rows = cursor.fetchall()
+
+    records = []
+    for r in rows:
+        records.append({
+            "location": r[0],
+            "continent": r[1],
+            "total_cases": r[2],
+            "total_deaths": r[3],
+            "people_vaccinated": r[4],
+            "total_tests": r[5],
+            "new_cases": r[6],
+            "new_tests": r[7],
+            "population": r[8],
+            "stringency_index": r[9],
+        })
+
+    return records
+
 
 #update a record's field
 def update_record(conn, country, field, new_value):
