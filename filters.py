@@ -1,28 +1,69 @@
+def is_real_country(row):
+    #return true only for real countries
+    name = row.get("location", "")
+    if not name:
+        return False
 
-#all filter functions are empty for tests. will implement each func one by one
+    #skip OWID_* meta entries
+    if name.startswith("OWID_"):
+        return False
+
+    #skip continent-level & income groups & all-region aggregates
+    bad = [
+        "World",
+        "International",
+        "European Union (27)",
+        "High-income countries",
+        "Upper-middle-income countries",
+        "Lower-middle-income countries",
+        "Low-income countries",
+        "Asia",
+        "Europe",
+        "Africa",
+        "North America",
+        "South America",
+        "Oceania",
+        "Antarctica"
+    ]
+
+    if name in bad:
+        return False
+
+    return True
+
 
 #returns all rows where location matches the given country
 def filter_by_country(records, country):
     result = []
+    country = country.lower()
     for row in records:
+        if not is_real_country(row):
+            continue
         #check if this row belongs to the selected country
-        if row.get("location") == country:
+        if row.get("location", "").lower() == country:
             result.append(row)
     return result
 
- #returns all rows that belong to the selected continent
+
+#returns all rows that belong to the selected continent
 def filter_by_continent(records, continent):
     result = []
+    cont = continent.lower()
     for row in records:
+        if not is_real_country(row):
+            continue
         #check if continent field matches input
-        if row.get("continent") == continent:
+        if row.get("continent", "").lower() == cont:
             result.append(row)
     return result
 
-#returns rows where stringency_index >= threshold(input)
+
+#returns rows whose stringency_index >= threshold(input)
 def filter_by_stringency(records, threshold):
     result = []
     for row in records:
+        if not is_real_country(row):
+            continue
         value = row.get("stringency_index")
         #skip rows with missing value
         if value is None:
@@ -32,10 +73,13 @@ def filter_by_stringency(records, threshold):
             result.append(row)
     return result
 
+
 #return rows whose case density >= threshold
 def filter_by_case_density(records, threshold):
     result = []
     for row in records:
+        if not is_real_country(row):
+            continue
         cases = row.get("total_cases")
         pop = row.get("population")
 
@@ -52,10 +96,13 @@ def filter_by_case_density(records, threshold):
 
     return result
 
+
 #return rows whose death density >= threshold
 def filter_by_death_density(records, threshold):
     result = []
     for row in records:
+        if not is_real_country(row):
+            continue
         deaths = row.get("total_deaths")
         pop = row.get("population")
 
@@ -71,81 +118,89 @@ def filter_by_death_density(records, threshold):
             result.append(row)
 
     return result
+
+
 #return rows where vaccination rate >= threshold(input)
 def filter_by_vaccination_rate(records, threshold):
     result = []
     for row in records:
+        if not is_real_country(row):
+            continue
         vaccinated = row.get("people_vaccinated")
         pop = row.get("population")
 
-        #skip when values are missing or invalid
-        if vaccinated is None or pop is None or pop == 0:
+        if vaccinated is None or pop in (None, 0):
             continue
 
         #calculation of vaccination % of population
         rate = (vaccinated / pop) * 100
 
-        #add records meeting threshold to result
         if rate >= threshold:
             result.append(row)
 
     return result
+
 
 #return rows where testing rate >= threshold(input)
 def filter_by_testing_rate(records, threshold):
-    
     result = []
     for row in records:
+        if not is_real_country(row):
+            continue
         tests = row.get("total_tests")
         pop = row.get("population")
 
-        #skpis when values are missing or invalid
-        if tests is None or pop is None or pop == 0:
+        if tests is None or pop in (None, 0):
             continue
 
-        #ccalculates tests per million
+        #calculates tests per 100k
         rate = (tests / pop) * 100000
 
-         #adds records meeting threshold to result
         if rate >= threshold:
             result.append(row)
 
     return result
 
-#return rows where CFR(case fatality rate) (deaths per case) >= threshold(input)
+
+#return rows where CFR(case fatality rate) >= threshold
 def filter_by_cfr(records, threshold):
     result = []
     for row in records:
+        if not is_real_country(row):
+            continue
         deaths = row.get("total_deaths")
         cases = row.get("total_cases")
-        #skips when values are missing or invalid
-        if deaths is None or cases is None or cases == 0:
+
+        if deaths is None or cases in (None, 0):
             continue
 
-        #Case Fatality Rate (CFR) formula
         cfr = deaths / cases
 
-        #adds rows meeting the threshold to result
         if cfr >= threshold:
             result.append(row)
 
     return result
 
-#returns rows where positivity rate(new cases per new tests) >= threshold
+
+#returns rows where positivity rate >= threshold
 def filter_by_positivity_rate(records, threshold):
     result = []
     for row in records:
+        if not is_real_country(row):
+            continue
         new_cases = row.get("new_cases")
         new_tests = row.get("new_tests")
-        #skips where values are missing or invalid
-        if new_cases is None or new_tests is None or new_tests == 0:
+
+        if new_cases is None or new_tests in (None, 0):
             continue
-        #calculating positivity %
+
         rate = (new_cases / new_tests) * 100
-        #adds rows meeting the threshold to result
+
         if rate >= threshold:
             result.append(row)
+
     return result
+
 
 #return case density for the selected country
 def get_case_density(records, country):
@@ -153,11 +208,11 @@ def get_case_density(records, country):
         if row.get("location") == country:
             cases = row.get("total_cases")
             pop = row.get("population")
-            #check missing or zero population
-            if cases is None or pop is None or pop == 0:
+            if cases is None or pop in (None, 0):
                 return None
             return (cases / pop) * 100000
     return None
+
 
 #return death density for the selected country
 def get_death_density(records, country):
@@ -165,10 +220,11 @@ def get_death_density(records, country):
         if row.get("location") == country:
             deaths = row.get("total_deaths")
             pop = row.get("population")
-            if deaths is None or pop is None or pop == 0:
+            if deaths is None or pop in (None, 0):
                 return None
             return (deaths / pop) * 100000
     return None
+
 
 #return vaccination rate for the selected country
 def get_vaccination_rate(records, country):
@@ -176,10 +232,11 @@ def get_vaccination_rate(records, country):
         if row.get("location") == country:
             vaccinated = row.get("people_vaccinated")
             pop = row.get("population")
-            if vaccinated is None or pop is None or pop == 0:
+            if vaccinated is None or pop in (None, 0):
                 return None
             return (vaccinated / pop) * 100
     return None
+
 
 #return testing rate for the selected country
 def get_testing_rate(records, country):
@@ -187,10 +244,11 @@ def get_testing_rate(records, country):
         if row.get("location") == country:
             tests = row.get("total_tests")
             pop = row.get("population")
-            if tests is None or pop is None or pop == 0:
+            if tests is None or pop in (None, 0):
                 return None
             return (tests / pop) * 100000
     return None
+
 
 #return cfr for the selected country
 def get_cfr(records, country):
@@ -198,10 +256,11 @@ def get_cfr(records, country):
         if row.get("location") == country:
             deaths = row.get("total_deaths")
             cases = row.get("total_cases")
-            if deaths is None or cases is None or cases == 0:
+            if deaths is None or cases in (None, 0):
                 return None
             return deaths / cases
     return None
+
 
 #return positivity rate for the selected country
 def get_positivity_rate(records, country):
@@ -209,10 +268,11 @@ def get_positivity_rate(records, country):
         if row.get("location") == country:
             new_cases = row.get("new_cases")
             new_tests = row.get("new_tests")
-            if new_cases is None or new_tests is None or new_tests == 0:
+            if new_cases is None or new_tests in (None, 0):
                 return None
             return (new_cases / new_tests) * 100
     return None
+
 
 #return stringency index for the selected country
 def get_stringency(records, country):
@@ -226,15 +286,20 @@ def get_stringency(records, country):
 def filter_countries_above_case_density(records, threshold):
     result = []
     for row in records:
+        if not is_real_country(row):
+            continue
         density = get_case_density(records, row["location"])
         if density is not None and density > threshold:
             result.append(row)
     return result
 
+
 #returns list of countries with case density below threshold(input)
 def filter_countries_below_case_density(records, threshold):
     result = []
     for row in records:
+        if not is_real_country(row):
+            continue
         density = get_case_density(records, row["location"])
         if density is not None and density < threshold:
             result.append(row)
@@ -245,15 +310,20 @@ def filter_countries_below_case_density(records, threshold):
 def filter_countries_above_vaccination_rate(records, threshold):
     result = []
     for row in records:
+        if not is_real_country(row):
+            continue
         rate = get_vaccination_rate(records, row["location"])
         if rate is not None and rate > threshold:
             result.append(row)
     return result
 
+
 #returns list of countries with vaccination rate below threshold(input)
 def filter_countries_below_vaccination_rate(records, threshold):
     result = []
     for row in records:
+        if not is_real_country(row):
+            continue
         rate = get_vaccination_rate(records, row["location"])
         if rate is not None and rate < threshold:
             result.append(row)
@@ -264,15 +334,20 @@ def filter_countries_below_vaccination_rate(records, threshold):
 def filter_countries_above_testing_rate(records, threshold):
     result = []
     for row in records:
+        if not is_real_country(row):
+            continue
         rate = get_testing_rate(records, row["location"])
         if rate is not None and rate > threshold:
             result.append(row)
     return result
 
+
 #returns list of countries with testing rate below threshold(input)
 def filter_countries_below_testing_rate(records, threshold):
     result = []
     for row in records:
+        if not is_real_country(row):
+            continue
         rate = get_testing_rate(records, row["location"])
         if rate is not None and rate < threshold:
             result.append(row)
@@ -283,15 +358,20 @@ def filter_countries_below_testing_rate(records, threshold):
 def filter_countries_above_death_density(records, threshold):
     result = []
     for row in records:
+        if not is_real_country(row):
+            continue
         density = get_death_density(records, row["location"])
         if density is not None and density > threshold:
             result.append(row)
     return result
 
+
 #returns list of countries with death density below threshold(input)
 def filter_countries_below_death_density(records, threshold):
     result = []
     for row in records:
+        if not is_real_country(row):
+            continue
         density = get_death_density(records, row["location"])
         if density is not None and density < threshold:
             result.append(row)
@@ -302,15 +382,20 @@ def filter_countries_below_death_density(records, threshold):
 def filter_countries_above_cfr(records, threshold):
     result = []
     for row in records:
+        if not is_real_country(row):
+            continue
         value = get_cfr(records, row["location"])
         if value is not None and value > threshold:
             result.append(row)
     return result
 
+
 #returns list of countries with CFR below threshold(input)
 def filter_countries_below_cfr(records, threshold):
     result = []
     for row in records:
+        if not is_real_country(row):
+            continue
         value = get_cfr(records, row["location"])
         if value is not None and value < threshold:
             result.append(row)
@@ -321,15 +406,20 @@ def filter_countries_below_cfr(records, threshold):
 def filter_countries_above_positivity_rate(records, threshold):
     result = []
     for row in records:
+        if not is_real_country(row):
+            continue
         rate = get_positivity_rate(records, row["location"])
         if rate is not None and rate > threshold:
             result.append(row)
     return result
 
+
 #returns list of countries with positivity rate below threshold(input)
 def filter_countries_below_positivity_rate(records, threshold):
     result = []
     for row in records:
+        if not is_real_country(row):
+            continue
         rate = get_positivity_rate(records, row["location"])
         if rate is not None and rate < threshold:
             result.append(row)

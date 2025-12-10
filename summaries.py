@@ -1,4 +1,6 @@
+import matplotlib.pyplot as plt
 from filters import (
+    is_real_country,
     get_case_density,
     get_death_density,
     get_vaccination_rate,
@@ -11,276 +13,336 @@ from filters import (
 def get_total_cases(records):
     total = 0
     for row in records:
-        total += row.get("total_cases", 0)
+        if not is_real_country(row):
+            continue
+        val = row.get("total_cases")
+        if isinstance(val, (int, float)):
+            total += val
     return total
 
 
 #returns (country, value) with highest total_cases
 def get_max_cases(records):
     max_row = None
-    max_val = -1
+    max_val = None
     for row in records:
-        val = row.get("total_cases", 0)
-        if val > max_val:
-            max_val = val
-            max_row = row
-    return max_row["location"], max_val
+        if not is_real_country(row):
+            continue
+        val = row.get("total_cases")
+        if isinstance(val, (int, float)):
+            if max_val is None or val > max_val:
+                max_val = val
+                max_row = row
+    return (max_row["location"], max_val) if max_row else (None, None)
+
 
 #returns (country, value) with lowest total_cases
 def get_min_cases(records):
     min_row = None
     min_val = None
     for row in records:
-        val = row.get("total_cases", 0)
-        if min_val is None or val < min_val:
-            min_val = val
-            min_row = row
-    return min_row["location"], min_val
+        if not is_real_country(row):
+            continue
+        val = row.get("total_cases")
+        if isinstance(val, (int, float)):
+            if min_val is None or val < min_val:
+                min_val = val
+                min_row = row
+    return (min_row["location"], min_val) if min_row else (None, None)
+
 
 #returns avg total_cases across all rows
 def get_average_cases(records):
-    total = get_total_cases(records)
-    return total / len(records)
+    total = 0
+    count = 0
+    for row in records:
+        if not is_real_country(row):
+            continue
+        val = row.get("total_cases")
+        if isinstance(val, (int, float)):
+            total += val
+            count += 1
+    return total / count if count > 0 else None
+
 
 #sum of deaths 
 def get_total_deaths(records):
     total = 0
     for row in records:
-        total += row.get("total_deaths", 0)
+        if not is_real_country(row):
+            continue
+        val = row.get("total_deaths")
+        if isinstance(val, (int, float)):
+            total += val
     return total
+
 
 #returns (country, value) with highest total_deaths
 def get_max_deaths(records):
     max_row = None
-    max_val = -1
+    max_val = None
     for row in records:
-        val = row.get("total_deaths", 0)
-        if val > max_val:
-            max_val = val
-            max_row = row
-    return max_row["location"], max_val
+        if not is_real_country(row):
+            continue
+        val = row.get("total_deaths")
+        if isinstance(val, (int, float)):
+            if max_val is None or val > max_val:
+                max_val = val
+                max_row = row
+    return (max_row["location"], max_val) if max_row else (None, None)
+
 
 #returns (country, value) with lowest total_deaths
 def get_min_deaths(records):
     min_row = None
     min_val = None
     for row in records:
-        val = row.get("total_deaths", 0)
-        if min_val is None or val < min_val:
-            min_val = val
-            min_row = row
-    return min_row["location"], min_val
+        if not is_real_country(row):
+            continue
+        val = row.get("total_deaths")
+        if isinstance(val, (int, float)):
+            if min_val is None or val < min_val:
+                min_val = val
+                min_row = row
+    return (min_row["location"], min_val) if min_row else (None, None)
+
 
 #return avg total_deaths
 def get_average_deaths(records):
-    total = get_total_deaths(records)
-    return total / len(records)
-
-#returns country with highest vaccination rate
-def get_highest_vaccination_rate(records):
-    max_country = None
-    max_rate = -1
-    for row in records:
-        rate = get_vaccination_rate(records, row["location"])
-        if rate is not None and rate > max_rate:
-            max_rate = rate
-            max_country = row["location"]
-    return max_country, max_rate
-
-
-#returns country with lowest vaccination rate
-def get_lowest_vaccination_rate(records):
-    min_country = None
-    min_rate = None
-    for row in records:
-        rate = get_vaccination_rate(records, row["location"])
-        if rate is None:
-            continue
-        if min_rate is None or rate < min_rate:
-            min_rate = rate
-            min_country = row["location"]
-    return min_country, min_rate
-
-#returns avg vaccination rate
-def get_average_vaccination_rate(records):
     total = 0
     count = 0
     for row in records:
-        rate = get_vaccination_rate(records, row["location"])
-        if rate is not None:
-            total += rate
-            count += 1
-    return total / count
-
-
-#returns country with highest testing rate
-def get_highest_testing_rate(records):
-    max_country = None
-    max_rate = -1
-    for row in records:
-        rate = get_testing_rate(records, row["location"])
-        if rate is not None and rate > max_rate:
-            max_rate = rate
-            max_country = row["location"]
-    return max_country, max_rate
-
-#returns country with lowest testing rate
-def get_lowest_testing_rate(records):
-    min_country = None
-    min_rate = None
-    for row in records:
-        rate = get_testing_rate(records, row["location"])
-        if rate is None:
+        if not is_real_country(row):
             continue
-        if min_rate is None or rate < min_rate:
-            min_rate = rate
-            min_country = row["location"]
-    return min_country, min_rate
-
-#returns avg testing rate
-def get_average_testing_rate(records):
-    total = 0
-    count = 0
-    for row in records:
-        rate = get_testing_rate(records, row["location"])
-        if rate is not None:
-            total += rate
-            count += 1
-    return total / count
-
-#returns country with highest CFR
-def get_highest_cfr(records):
-    max_country = None
-    max_val = -1
-    for row in records:
-        val = get_cfr(records, row["location"])
-        if val is not None and val > max_val:
-            max_val = val
-            max_country = row["location"]
-    return max_country, max_val
-
-#returns country with lowest CFR
-def get_lowest_cfr(records):
-    min_country = None
-    min_val = None
-    for row in records:
-        val = get_cfr(records, row["location"])
-        if val is None:
-            continue
-        if min_val is None or val < min_val:
-            min_val = val
-            min_country = row["location"]
-    return min_country, min_val
-
-#returns avg CFR
-def get_average_cfr(records):
-    total = 0
-    count = 0
-    for row in records:
-        val = get_cfr(records, row["location"])
-        if val is not None:
+        val = row.get("total_deaths")
+        if isinstance(val, (int, float)):
             total += val
             count += 1
-    return total / count
+    return total / count if count > 0 else None
 
-#returns country with highest positivity rate
-def get_highest_positivity_rate(records):
-    max_country = None
-    max_val = -1
-    for row in records:
-        val = get_positivity_rate(records, row["location"])
-        if val is not None and val > max_val:
-            max_val = val
-            max_country = row["location"]
-    return max_country, max_val
-
-#returns country with lowest positivity rate
-def get_lowest_positivity_rate(records):
-    min_country = None
-    min_val = None
-    for row in records:
-        val = get_positivity_rate(records, row["location"])
-        if val is None:
-            continue
-        if min_val is None or val < min_val:
-            min_val = val
-            min_country = row["location"]
-    return min_country, min_val
-
-#returns avg positivity rate
-def get_average_positivity_rate(records):
-    total = 0
-    count = 0
-    for row in records:
-        val = get_positivity_rate(records, row["location"])
-        if val is not None:
-            total += val
-            count += 1
-    return total / count
 
 #returns totals grouped by continent
 def get_continent_totals(records):
-    
     result = {}
     for row in records:
-        cont = row["continent"]
+        if not is_real_country(row):
+            continue
+        
+        cont = row.get("continent", "")
+        if not cont or cont.strip() == "":
+            continue
+        
         if cont not in result:
             result[cont] = {"cases": 0, "deaths": 0}
-        result[cont]["cases"] += row.get("total_cases", 0)
-        result[cont]["deaths"] += row.get("total_deaths", 0)
+
+        c = row.get("total_cases")
+        d = row.get("total_deaths")
+
+        if isinstance(c, (int, float)):
+            result[cont]["cases"] += c
+        if isinstance(d, (int, float)):
+            result[cont]["deaths"] += d
+
     return result
 
-#returns averages for continents (vaccination rate and cfr)
-def get_continent_averages(records):
-    groups = {}
-    for row in records:
-        cont = row["continent"]
-        if cont not in groups:
-            groups[cont] = {"vacc_rates": [], "cfr_vals": []}
-        vr = get_vaccination_rate(records, row["location"])
-        cfr = get_cfr(records, row["location"])
-        if vr is not None:
-            groups[cont]["vacc_rates"].append(vr)
-        if cfr is not None:
-            groups[cont]["cfr_vals"].append(cfr)
 
-    result = {}
-    for cont, vals in groups.items():
-        avg_vacc = sum(vals["vacc_rates"]) / len(vals["vacc_rates"])
-        avg_cfr = sum(vals["cfr_vals"]) / len(vals["cfr_vals"])
-        result[cont] = {
-            "avg_vaccination_rate": avg_vacc,
-            "avg_cfr": avg_cfr
-        }
-    return result
+#clean printable format for the UI
+def get_continent_totals_formatted(records):
+    totals = get_continent_totals(records)
+    lines = []
+    for cont, vals in totals.items():
+        lines.append(f"{cont} – Cases: {vals['cases']}, Deaths: {vals['deaths']}")
+    return "\n".join(lines)
+
 
 #return top n rows sorted by total_cases
 def top_n_cases(records, n):
-    sorted_rows = sorted(records, key=lambda r: r["total_cases"], reverse=True)
+    real = []
+    for r in records:
+        if not is_real_country(r):
+            continue
+        val = r.get("total_cases")
+        if isinstance(val, (int, float)):
+            real.append(r)
+    sorted_rows = sorted(real, key=lambda r: r["total_cases"], reverse=True)
     return sorted_rows[:n]
+
 
 #return bottom n rows sorted by total_cases
 def bottom_n_cases(records, n):
-    sorted_rows = sorted(records, key=lambda r: r["total_cases"])
+    real = []
+    for r in records:
+        if not is_real_country(r):
+            continue
+        val = r.get("total_cases")
+        if isinstance(val, (int, float)):
+            real.append(r)
+    sorted_rows = sorted(real, key=lambda r: r["total_cases"])
     return sorted_rows[:n]
 
-#return top n rows by vaccination rate
-def top_n_vaccination_rate(records, n):
-    rows = []
-    for row in records:
-        rate = get_vaccination_rate(records, row["location"])
-        if rate is not None:
-            rows.append((rate, row))
-    sorted_rows = sorted(rows, key=lambda x: x[0], reverse=True)
-    return [row for _, row in sorted_rows[:n]]
 
-#return bottom n rows by vaccination rate
-def bottom_n_vaccination_rate(records, n):
-    rows = []
-    for row in records:
-        rate = get_vaccination_rate(records, row["location"])
-        if rate is not None:
-            rows.append((rate, row))
-    sorted_rows = sorted(rows, key=lambda x: x[0])
-    return [row for _, row in sorted_rows[:n]]
+#--- GRAPH FUNCTIONS ---#
 
+#top n countries by cases graph
+def plot_top_n_cases(records, n):
+    rows = top_n_cases(records, n)
+    if len(rows) < 1:
+        print("Not enough data for plotting.")
+        return
+
+    countries = [r["location"] for r in rows]
+    values = [r["total_cases"] for r in rows]
+
+    plt.figure(figsize=(10, 5))
+    plt.bar(countries, values)
+    plt.xlabel("Country")
+    plt.ylabel("Total Cases")
+    plt.title(f"Top {n} Countries by Total Cases")
+    plt.xticks(rotation=45)
+    plt.tight_layout()
+    plt.show()
+
+
+#bottom n countries by cases graph
+def plot_bottom_n_cases(records, n):
+    rows = bottom_n_cases(records, n)
+    if len(rows) < 1:
+        print("Not enough data for plotting.")
+        return
+
+    countries = [r["location"] for r in rows]
+    values = [r["total_cases"] for r in rows]
+
+    plt.figure(figsize=(10, 5))
+    plt.bar(countries, values, color="orange")
+    plt.xlabel("Country")
+    plt.ylabel("Total Cases")
+    plt.title(f"Bottom {n} Countries by Total Cases")
+    plt.xticks(rotation=45)
+    plt.tight_layout()
+    plt.show()
+
+
+#cases by continent graph
+def plot_cases_by_continent(records):
+    totals = get_continent_totals(records)
+    continents = list(totals.keys())
+    values = [totals[c]["cases"] for c in continents]
+
+    if len(continents) < 1:
+        print("Not enough data to plot.")
+        return
+
+    plt.figure(figsize=(10, 5))
+    plt.bar(continents, values)
+    plt.xlabel("Continent")
+    plt.ylabel("Total Cases")
+    plt.title("Total COVID-19 Cases by Continent")
+    plt.tight_layout()
+    plt.show()
+
+
+#deaths by continent graph 
+def plot_deaths_by_continent(records):
+    totals = get_continent_totals(records)
+    continents = list(totals.keys())
+    values = [totals[c]["deaths"] for c in continents]
+
+    if len(continents) < 1:
+        print("No data available for plotting.")
+        return
+
+    plt.figure(figsize=(10, 5))
+    plt.bar(continents, values, color="red")
+    plt.xlabel("Continent")
+    plt.ylabel("Total Deaths")
+    plt.title("Total COVID-19 Deaths by Continent")
+    plt.xticks(rotation=45)
+    plt.tight_layout()
+    plt.show()
+
+
+#vaccination rate by country graph
+def plot_vaccination_rates(records):
+    countries = []
+    values = []
+    for row in records:
+        if not is_real_country(row):
+            continue
+        rate = get_vaccination_rate(records, row["location"])
+        if isinstance(rate, (int, float)):
+            countries.append(row["location"])
+            values.append(rate)
+
+    if len(countries) < 2:
+        print("Not enough vaccination data for graph.")
+        return
+
+    plt.figure(figsize=(12, 6))
+    plt.bar(countries, values, color="green")
+    plt.xlabel("Country")
+    plt.ylabel("Vaccination Rate (%)")
+    plt.title("Vaccination Rate by Country")
+    plt.xticks(rotation=70)
+    plt.tight_layout()
+    plt.show()
+
+
+#CFR graph
+def plot_cfr_by_country(records):
+    countries = []
+    values = []
+    for row in records:
+        if not is_real_country(row):
+            continue
+        cfr = get_cfr(records, row["location"])
+        if isinstance(cfr, (int, float)):
+            countries.append(row["location"])
+            values.append(cfr)
+
+    if len(countries) < 2:
+        print("Not enough CFR data for graph.")
+        return
+
+    plt.figure(figsize=(12, 6))
+    plt.bar(countries, values, color="purple")
+    plt.xlabel("Country")
+    plt.ylabel("CFR")
+    plt.title("Case Fatality Rate by Country")
+    plt.xticks(rotation=70)
+    plt.tight_layout()
+    plt.show()
+
+
+#case density vs death density scatter plot
+def plot_case_vs_death_density(records):
+    case_vals = []
+    death_vals = []
+    labels = []
+    for row in records:
+        if not is_real_country(row):
+            continue
+        country = row["location"]
+        case_density = get_case_density(records, country)
+        death_density = get_death_density(records, country)
+
+        if isinstance(case_density, (int, float)) and isinstance(death_density, (int, float)):
+            case_vals.append(case_density)
+            death_vals.append(death_density)
+            labels.append(country)
+
+    if len(case_vals) < 2:
+        print("Not enough density data for graph.")
+        return
+
+    plt.figure(figsize=(8, 5))
+    plt.scatter(case_vals, death_vals, color="blue")
+
+    for i, label in enumerate(labels):
+        plt.annotate(label, (case_vals[i], death_vals[i]))
+
+    plt.xlabel("Case Density (per 100k)")
+    plt.ylabel("Death Density (per 100k)")
+    plt.title("Case Density vs Death Density")
+    plt.tight_layout()
+    plt.show()
