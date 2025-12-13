@@ -153,7 +153,13 @@ def filter_menu(records):
         choice = input("Enter choice: ")
 
         if choice == "1":
-            country_filter_menu(records)
+            c = input("Country: ")
+            result = filters.filter_by_country(records, c)
+
+            if not result:
+                print("No matching country.")
+            else:
+                display_country_summary(result[0])
         elif choice == "2":
             rate_filter_menu(records)
         elif choice == "3":
@@ -166,37 +172,12 @@ def filter_menu(records):
             print("Invalid choice.")
 
 
-#filter by country
-def country_filter_menu(records):
-    while True:
-        print("\n------ COUNTRY FILTERS ------")
-        print("1. Filter by country name")
-        print("2. Back")
-        print("-----------------------------")
-
-        choice = input("Enter choice: ")
-
-        if choice == "1":
-            c = input("Country: ")
-            result = filters.filter_by_country(records, c)
-
-            if not result:
-                print("No matching country.")
-            else:
-                display_country_summary(result[0])
-
-        elif choice == "2":
-            return
-        else:
-            print("Invalid choice.")
-
-
 #rate based filters
 def rate_filter_menu(records):
     while True:
         print("\n------ RATE-BASED FILTERS ------")
-        print("1. Vaccination rate >= threshold")
-        print("2. CFR >= threshold")
+        print("1. Vaccination rate >= threshold (%)")
+        print("2. CFR >= threshold (%)")
         print("3. Back")
         print("--------------------------------")
 
@@ -208,7 +189,7 @@ def rate_filter_menu(records):
             print_result_list(result)
 
         elif choice == "2":
-            t = float(input("Min CFR: "))
+            t = float(input("Min CFR: (usually < 1% for all countries)"))
             result = filters.filter_by_cfr(records, t)
             print_result_list(result)
 
@@ -222,8 +203,8 @@ def rate_filter_menu(records):
 def country_metric_menu(records):
     while True:
         print("\n------ COUNTRY METRICS ------")
-        print("1. Vaccination rate")
-        print("2. CFR")
+        print("1. Vaccination rate (%)")
+        print("2. CFR (%)")
         print("3. Case density")
         print("4. Death density")
         print("5. Back")
@@ -231,7 +212,7 @@ def country_metric_menu(records):
 
         choice = input("Enter choice: ")
 
-        if choice in ["1","2","3","4","5","6"]:
+        if choice in ["1","2","3","4"]:
             c = input("Country: ")
 
             if choice == "1":
@@ -257,10 +238,10 @@ def compare_filter_menu(records):
         print("2. Below vaccination rate")
         print("3. Above CFR")
         print("4. Below CFR")
-        print("5. Above case density")
-        print("6. Below case density")
-        print("7. Above death density")
-        print("8. Below death density")
+        print("5. Above case density (per 100,000)")
+        print("6. Below case density (per 100,000)")
+        print("7. Above death density (per 100,000)")
+        print("8. Below death density (per 100,000)")
         print("9. Back")
         print("------------------------------------")
 

@@ -258,7 +258,7 @@ def get_cfr(records, country):
             cases = row.get("total_cases")
             if deaths is None or cases in (None, 0):
                 return None
-            return deaths / cases
+            return (deaths / cases) * 100
     return None
 
 
