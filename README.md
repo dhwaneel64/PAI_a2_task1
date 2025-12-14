@@ -72,3 +72,12 @@ unnecessary complexity and focuses on using simple data structures taught during
 - Visualisations are included only where they add analytical value
 - The project is designed for correctness and clarity rather than real-time performance
 
+## Author
+
+Dhwaneel Patel
+
+Student ID: 5757171
+
+MSc Applied Artificial Intelligence
+
+University of Warwick
